@@ -3,7 +3,7 @@
         <h3 id="{{.Title | urlize}}-heading">{{ .Title | title }}</h3>
         {{partial "logo.html"}}
         <div class="balanced">
-            <p>{{ .Summary }}</p>
+            {{ partial "strip-links.html" . }}
         </div>
         <footer>
             <small>{{.Type}}</small>

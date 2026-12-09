@@ -446,7 +446,7 @@
             display: grid;
             grid-row: span 3;
             grid-template-rows: subgrid;
-            a {
+            & > a {
                 display: grid;
                 grid-row: span 3;
                 grid-template-rows: subgrid;

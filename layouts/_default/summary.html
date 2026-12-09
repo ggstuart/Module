@@ -2,7 +2,7 @@
     <a href="{{.RelPermalink}}">
         <h3 id="{{.Title | urlize}}-heading">{{ .Title | title }}</h3>
         <section>
-            {{ .Summary }}
+            {{ partial "strip-links.html" . }}
         </section>
         <footer>
             <small>{{.Type}}</small>

@@ -1,0 +1,42 @@
+{{- /*
+  strip-links.html: removes link tags (<a ...> and </a>) from a page's summary,
+  keeping the link text and any other markup (bold, italics, code, ...).
+  For each link it removes, it prints a build warning naming the page's file.
+
+  Why: summary cards on list pages are wrapped in a link to the page. If the
+  page's summary contains a link of its own, that is a link inside a link,
+  which HTML does not allow. Browsers close the card's link early, so parts of
+  the card can stop working as a link, and the inner link can pick up the
+  card's styling.
+
+  The pattern matches an opening or closing <a> tag:
+  - (?i)            ignores upper/lower case, so <A HREF="..."> is removed too
+  - </?a            "<a" or "</a"
+  - (?:\s[^>"']*(?:"[^"]*"|'[^']*')?)*
+                    then any number of attributes; a quoted value may contain
+                    ">" (e.g. title="a>b") and is skipped as a whole
+  - \s* then an optional "/" and the closing ">"
+  The \s (whitespace) after the "a" means tags that only start with "a" are
+  left alone: <abbr>, <article> and <aside>.
+
+  Usage (pass the page, not the summary):
+    {{ partial "strip-links.html" . }}
+
+  Warnings: each warning has the id "theme-summary-link". If a site doesn't
+  want to see them, it can silence them in its hugo.toml:
+    ignoreLogs = ['theme-summary-link']
+
+  The result is marked safe, so it is shown as formatted HTML, not as text.
+*/ -}}
+{{- $page := . -}}
+{{- $pattern := `(?i)</?a(?:\s[^>"']*(?:"[^"]*"|'[^']*')?)*\s*/?>` -}}
+{{- $summary := string $page.Summary -}}
+{{- $source := $page.RelPermalink -}}
+{{- with $page.File -}}{{- $source = path.Join "content" .Path -}}{{- end -}}
+{{- range findRE `(?i)<a(?:\s[^>"']*(?:"[^"]*"|'[^']*')?)*\s*/?>` $summary -}}
+  {{- $tag := replaceRE `\s+` " " (htmlUnescape .) | replaceRE `\s+(/?>)$` "$1" | strings.TrimSpace -}}
+  {{- /* Shorten very long tags. (Not "truncate": it would turn < and " into HTML codes in the log.) */ -}}
+  {{- if gt (len $tag) 80 -}}{{- $tag = printf "%s…" (substr $tag 0 79) -}}{{- end -}}
+  {{- warnidf "theme-summary-link" "Summary of %q contains a link (%s); it was removed from its card. Avoid links in a page's first paragraph." $source $tag -}}
+{{- end -}}
+{{- return (replaceRE $pattern "" $summary | safeHTML) -}}
