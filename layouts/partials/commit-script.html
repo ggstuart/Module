@@ -1,0 +1,40 @@
+{{- /*
+  commit-script.html: adds the copy-button script for commit links, once per
+  page. Call it from the commit shortcode and the exercise "Starting point"
+  box; the page's store remembers that it has already been added.
+
+  Why a script of its own: the copy buttons on code listings are added by
+  js/exercise.js, which lecture pages (slides) do not load. This small script
+  copies the git command shown next to the button, using the same clipboard
+  approach and fallback as exercise.js.
+*/ -}}
+{{- if not (.Page.Store.Get "commitScript") -}}
+{{- .Page.Store.Set "commitScript" true -}}
+<script>
+(() => {
+  if (window.commitCopyReady) return;
+  window.commitCopyReady = true;
+  function fallbackCopy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { return document.execCommand("copy"); } finally { area.remove(); }
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) { return fallbackCopy(text); }
+  }
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("button.commit-copy");
+    if (!btn) return;
+    const copied = await copyText(btn.dataset.copy);
+    btn.textContent = copied ? "copied" : "copy failed";
+    setTimeout(() => { btn.textContent = "copy"; }, 1500);
+  });
+})();
+</script>
+{{- end -}}

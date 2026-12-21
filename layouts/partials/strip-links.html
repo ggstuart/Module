@@ -31,6 +31,10 @@
 {{- $page := . -}}
 {{- $pattern := `(?i)</?a(?:\s[^>"']*(?:"[^"]*"|'[^']*')?)*\s*/?>` -}}
 {{- $summary := string $page.Summary -}}
+{{- /* Commit links (the commit shortcode) put a hidden popover menu with three
+     links after the marker. In a summary card those links would count as links
+     inside the card's link, so drop the menu and keep only the quiet marker. */ -}}
+{{- $summary = replaceRE `(?s)<span class="commit-popover".*?</button>\s*</span>` "" $summary -}}
 {{- $source := $page.RelPermalink -}}
 {{- with $page.File -}}{{- $source = path.Join "content" .Path -}}{{- end -}}
 {{- range findRE `(?i)<a(?:\s[^>"']*(?:"[^"]*"|'[^']*')?)*\s*/?>` $summary -}}

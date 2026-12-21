@@ -15,6 +15,17 @@
 <section>
     {{ .TableOfContents }}
     {{partial "exercise/intro.html" .}}
+{{- with .Params.start }}
+  {{- /* "Starting point": links to the code this exercise starts from (see partials/commit-links.html). Only shown when the page sets start. */ -}}
+  {{- $c := partial "commit-links.html" (dict "page" $ "ref" .) -}}
+  {{- if $c.ok }}
+    <aside class="commit-start">
+      <p class="commit-start-title">Starting point: <code>{{ $c.label }}</code></p>
+      {{- partial "commit-menu.html" $c -}}
+    </aside>
+    {{- partial "commit-script.html" $ -}}
+  {{- end }}
+{{- end }}
 </section>
     
 <section>

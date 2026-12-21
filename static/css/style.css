@@ -841,3 +841,150 @@
     }
 }
 
+
+/* Commit links: the quiet marker (shortcode commit) with its popover menu,
+   and the "Starting point" box on exercises. Colours come from the theme's
+   --clr- variables, so they follow each site's colours. */
+.commit {
+    position: relative;
+}
+
+button.commit-pill {
+    display: inline;
+    font: inherit;
+    font-size: 0.8em;
+    line-height: inherit;
+    padding: 0 0.35em;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 0.6em;
+    background: transparent;
+    color: inherit;
+    opacity: 0.75;
+    scale: 1;
+    cursor: pointer;
+    vertical-align: baseline;
+}
+button.commit-pill code {
+    background: none;
+    color: inherit;
+    filter: none;
+    font-size: 1em;
+    padding: 0;
+}
+button.commit-pill:hover,
+button.commit-pill:focus-visible {
+    opacity: 1;
+    scale: 1;
+    border-color: currentColor;
+}
+button.commit-pill:focus-visible {
+    outline: 2px solid var(--clr-accent);
+    outline-offset: 2px;
+}
+
+/* On slides the marker is a little larger, so it can be read from the back. */
+button.commit-pill.commit-large {
+    font-size: 0.95em;
+    padding: 0.05em 0.5em;
+}
+
+/* The menu. Without anchor positioning it opens in the middle of the window
+   (the browser's default for a popover). */
+.commit-popover {
+    font-family: var(--text-font);
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: left;
+    color: var(--clr-text);
+    background: var(--clr-background2);
+    border: 1px solid var(--clr-accent2);
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+    max-width: min(22rem, 90vw);
+}
+.commit-popover::backdrop {
+    background: transparent;
+}
+@supports (anchor-name: --commit) {
+    .commit-popover {
+        position-anchor: auto;
+        inset: auto;
+        margin: 0;
+        top: calc(anchor(bottom) + 0.3rem);
+        left: anchor(left);
+        position-try-fallbacks: flip-block, flip-inline;
+    }
+}
+
+.commit-heading {
+    display: block;
+    font-size: 0.85em;
+    opacity: 0.8;
+    margin-bottom: 0.3rem;
+}
+.commit-heading code {
+    background: none;
+    color: inherit;
+    filter: none;
+}
+
+span.commit-links {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+span.commit-links > span {
+    display: block;
+    margin: 0.15rem 0;
+}
+span.commit-links a {
+    color: var(--clr-text);
+    text-decoration: underline;
+}
+span.commit-links a:hover,
+span.commit-links a:focus-visible {
+    color: var(--clr-accent);
+}
+
+.commit-git {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid color-mix(in srgb, var(--clr-text) 25%, transparent);
+}
+.commit-git code {
+    font-size: 0.85em;
+    background: none;
+    color: inherit;
+    filter: none;
+    white-space: nowrap;
+}
+button.commit-copy {
+    font-size: 0.7em;
+    border-radius: 1em;
+    border: 1px solid var(--clr-text);
+    padding: 0.1rem 0.6rem;
+}
+
+/* "Starting point" box at the top of an exercise that sets start. */
+aside.commit-start {
+    margin: 1rem 0;
+    padding: 0.5rem 1rem;
+    border-left: 5px solid var(--clr-accent2);
+    background: var(--clr-background2);
+    border-radius: 0 0.4rem 0.4rem 0;
+}
+aside.commit-start p.commit-start-title {
+    margin: 0 0 0.25rem;
+    font-weight: 500;
+}
+aside.commit-start span.commit-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+}
