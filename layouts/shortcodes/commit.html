@@ -1,0 +1,39 @@
+{{- /*
+  commit shortcode: a quiet marker for one commit (usually a tag such as
+  step-03) in a code repository. Clicking it opens a small menu with
+  View code, What changed, Download zip and a git command to copy.
+
+  Use it like this (each example is the shortcode commit, with):
+    "ex02-second-page"              the page's repository (its repo param)
+    "deno@ex02-second-page"         a named repository from [params.repos]
+    label="step 2" ref="deno@ex02-second-page"   different text on the marker
+    size="large" ref="deno@ex02-second-page"     larger marker (slides are larger anyway)
+  Hugo does not allow mixing quoted and named parameters in one shortcode, so
+  when you use label or size, give the reference as ref="...".
+
+  The links are worked out by partials/commit-links.html, which also prints
+  the "theme-commit-link" warnings. If nothing can be shown, the shortcode
+  outputs nothing.
+*/ -}}
+{{- $written := .Get 0 | default (.Get "ref") | default "" -}}
+{{- $c := partial "commit-links.html" (dict "page" .Page "ref" $written) -}}
+{{- if $c.ok -}}
+  {{- $label := .Get "label" | default (.Get 1) | default $c.label -}}
+  {{- /* A unique id for this marker's popover: the page's path plus a counter kept on the page. */ -}}
+  {{- /* Slides have no address of their own, so use the content file's path. */ -}}
+  {{- $key := .Page.RelPermalink -}}
+  {{- with .Page.File }}{{ $key = .Path }}{{ end -}}
+  {{- $n := add (.Page.Store.Get "commitCount" | default 0) 1 -}}
+  {{- .Page.Store.Set "commitCount" $n -}}
+  {{- $id := printf "commit-%s-%d" ($key | anchorize) $n -}}
+  {{- $classes := slice "commit-pill" -}}
+  {{- if or (eq (.Get "size") "large") (eq .Page.Type "slide") -}}{{- $classes = $classes | append "commit-large" -}}{{- end -}}
+<span class="commit" style="anchor-name: --{{ $id }}">
+  <button type="button" class="{{ delimit $classes " " }}" popovertarget="{{ $id }}" aria-label="Commit {{ $label }}: show links" title="Show links for {{ $label }}"><code>{{ $label }}</code></button>
+  <span class="commit-popover" id="{{ $id }}" popover style="position-anchor: --{{ $id }}">
+    <span class="commit-heading">{{ $c.name }} at <code>{{ $c.ref }}</code></span>
+    {{- partial "commit-menu.html" $c -}}
+  </span>
+</span>
+{{- partial "commit-script.html" . -}}
+{{- end -}}

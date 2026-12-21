@@ -1,0 +1,29 @@
+{{- /*
+  commit-menu.html: the list of links for one commit, shared by the commit
+  shortcode (inside its popover) and the "Starting point" box on exercises.
+
+  Call it with the dict returned by commit-links.html (which must have ok = true):
+    {{ partial "commit-menu.html" . }}
+
+  It shows three links, which open on GitHub in a new tab:
+    View code      the files as they were at that point
+    What changed   the changes that commit made
+    Download zip   the code at that point as a zip file
+  and the git command that moves a local copy to that point, with a copy
+  button. The copy button is handled by the small script that
+  commit-script.html adds once to each page that uses commit links.
+
+  Only inline elements (span) are used, because the popover sits inside a
+  paragraph of text: a browser would close the paragraph, and the popover,
+  before a ul or div, and the menu would spill out onto the page.
+*/ -}}
+{{- $c := . -}}
+<span class="commit-links">
+  <span><a href="{{ $c.viewURL }}" target="_blank" rel="noopener">View code</a></span>
+  <span><a href="{{ $c.changesURL }}" target="_blank" rel="noopener">What changed</a></span>
+  <span><a href="{{ $c.zipURL }}" target="_blank" rel="noopener">Download zip</a></span>
+</span>
+<span class="commit-git">
+  <code>{{ $c.gitCommand }}</code>
+  <button type="button" class="commit-copy" data-copy="{{ $c.gitCommand }}">copy</button>
+</span>

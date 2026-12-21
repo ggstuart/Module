@@ -1,0 +1,90 @@
+{{- /*
+  commit-links.html: works out the GitHub links for one commit (usually a tag
+  such as step-03) in one of the module's code repositories, so a page only
+  has to write the reference, not the addresses.
+
+  Why: exercise pages follow step-by-step commit histories. This lets an
+  exercise show its starting point, and lets a small marker in an exercise or
+  on a slide offer "view the code", "what changed" and "download" for a step.
+  Tags are recommended rather than commit IDs, because a tag can be moved
+  when a step history is rebuilt, while commit IDs all change.
+
+  Call it with:
+    {{ partial "commit-links.html" (dict "page" .Page "ref" "deno@ex02-second-page") }}
+  "ref" is the reference written by the author, in one of two forms:
+    "name@ref"  repository "name" (from [params.repos.<name>] in hugo.toml), at "ref"
+    "ref"       the page's own repository, at "ref"
+  The page's repository is the "repo" param of the page, or of its unit
+  (a unit's _index.md can set it for all its pages with [cascade.params]).
+  "ref" is normally a tag, but a branch or a commit ID works too.
+
+  The repositories are listed once in the site's hugo.toml:
+    [params.repos.deno]
+      url = 'https://github.com/ggstuart/deno-exercises'
+      public = true
+
+  Result: a dict with
+    name        the repository's name
+    ref         the tag, branch or commit ID
+    label       text for the marker (the ref)
+    viewURL     <url>/tree/<ref>      the code as it was at that point
+    changesURL  <url>/commit/<ref>    what that commit changed
+    zipURL      <url>/archive/<ref>.zip  a zip download of the code at that point
+    gitCommand  git switch --detach <ref>
+    public      true when the repository is marked public = true
+    ok          true only when links can be shown (found, and public)
+  When ok is false, callers show nothing.
+
+  Warnings have the id "theme-commit-link". They are printed when the
+  repository is unknown, when no reference or no repository is given, or when
+  the repository is not marked public (students could not open its links).
+  To silence them, add this at the top of the site's hugo.toml (above any [section]):
+    ignoreLogs = ['theme-commit-link']
+*/ -}}
+{{- $page := .page -}}
+{{- $written := strings.TrimSpace (string .ref) -}}
+{{- $source := $page.RelPermalink -}}
+{{- with $page.File -}}{{- $source = path.Join "content" .Path -}}{{- end -}}
+
+{{- /* Split "name@ref" at the first @. Without an @, use the page's repository. */ -}}
+{{- $name := "" -}}
+{{- $ref := $written -}}
+{{- if strings.Contains $written "@" -}}
+  {{- $parts := split $written "@" -}}
+  {{- $name = strings.TrimSpace (index $parts 0) -}}
+  {{- $ref = strings.TrimSpace (delimit (after 1 $parts) "@") -}}
+{{- else -}}
+  {{- with $page.Params.repo -}}{{- $name = strings.TrimSpace (string .) -}}{{- end -}}
+{{- end -}}
+
+{{- $result := dict "name" $name "ref" $ref "label" $ref "viewURL" "" "changesURL" "" "zipURL" "" "gitCommand" "" "public" false "ok" false -}}
+
+{{- if eq $ref "" -}}
+  {{- warnidf "theme-commit-link" "Commit link %q on %q gives no tag, branch or commit, so nothing is shown." $written $source -}}
+{{- else if eq $name "" -}}
+  {{- warnidf "theme-commit-link" "Commit link %q on %q names no repository, and the page has no repo set (in its front matter or its unit's _index.md), so nothing is shown." $written $source -}}
+{{- else -}}
+  {{- /* Find the repository. Config keys are lower case, so compare in lower case. */ -}}
+  {{- $repos := site.Params.repos | default dict -}}
+  {{- $repo := index $repos (lower $name) -}}
+  {{- if not $repo -}}
+    {{- warnidf "theme-commit-link" "Commit link %q on %q names the repository %q, which is not listed under [params.repos] in hugo.toml, so nothing is shown." $written $source $name -}}
+  {{- else -}}
+    {{- $url := strings.TrimSuffix "/" (strings.TrimSuffix ".git" (string ($repo.url | default ""))) -}}
+    {{- $public := eq ($repo.public | default false) true -}}
+    {{- if eq $url "" -}}
+      {{- warnidf "theme-commit-link" "Commit link %q on %q: the repository %q has no url under [params.repos.%s] in hugo.toml, so nothing is shown." $written $source $name (lower $name) -}}
+    {{- else if not $public -}}
+      {{- warnidf "theme-commit-link" "Commit link %q on %q points at the repository %q, which is not marked public = true, so nothing is shown to students." $written $source $name -}}
+    {{- else -}}
+      {{- $result = dict
+        "name" $name "ref" $ref "label" $ref
+        "viewURL" (printf "%s/tree/%s" $url $ref)
+        "changesURL" (printf "%s/commit/%s" $url $ref)
+        "zipURL" (printf "%s/archive/%s.zip" $url $ref)
+        "gitCommand" (printf "git switch --detach %s" $ref)
+        "public" true "ok" true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}
